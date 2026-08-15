@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>GBA Cloud Experiment</title>
+    <title>CodeCanvas Learning Environment</title>
     <style>
         :root {
             --primary: #7C4DFF;
@@ -283,12 +283,12 @@
     </style>
 </head>
 <body>
-    <button class="view-toggle-btn" id="viewToggleBtn" onclick="toggleWebsiteView()">View Website</button>
+    <button class="view-toggle-btn" id="viewToggleBtn" onclick="toggleWebsiteView()">View Documentation</button>
 
     <div id="website-container">
         <iframe 
             src="https://yourworstnightmare1.github.io/proxy-list/?embed=1" 
-            title="External Website"
+            title="External Reference"
             credentialless
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups">
         </iframe>
@@ -297,28 +297,28 @@
     <div id="root">
         <div id="launcher">
             <div class="card">
-                <h1>Fast Emulator Experiment</h1>
-                <p>EmulatorJS Architecture Pipeline v2.0</p>
+                <h1>Code Runner Experiment</h1>
+                <p>Virtual Execution Pipeline v2.0</p>
 
                 <div class="drop-zone" id="drop-game" onclick="document.getElementById('in-file').click()">
-                    <span class="drop-label">TAP TO SELECT GAME OR SAVE FILE</span>
+                    <span class="drop-label">TAP TO SELECT PROJECT OR DATA FILE</span>
                     <span class="file-name" id="label-game">No File Selected</span>
                 </div>
 
                 <div class="library-section" id="rom-library-list" style="display: none;"></div>
 
                 <div class="settings-row">
-                    <label for="select-frameskip">Frame Cap / Sync:</label>
+                    <label for="select-frameskip">Execution Sync:</label>
                     <select id="select-frameskip">
                         <option value="1">Auto Balance (Default)</option>
-                        <option value="0">Strict Lock (Fix High Frames)</option>
-                        <option value="2">Skip 2 Frames (Performance)</option>
-                        <option value="3">Skip 3 Frames (Max Boost)</option>
+                        <option value="0">Strict Lock (Fix Execution)</option>
+                        <option value="2">Skip 2 Cycles (Performance)</option>
+                        <option value="3">Skip 3 Cycles (Max Boost)</option>
                     </select>
                 </div>
 
                 <div class="settings-row">
-                    <label for="cloud-sync-toggle">Cloud Save Sync:</label>
+                    <label for="cloud-sync-toggle">Cloud State Sync:</label>
                     <select id="cloud-sync-toggle" onchange="toggleCloudSync(this.value)">
                         <option value="disabled">Disabled (Local Only)</option>
                         <option value="enabled">Enabled (Auto-Backup)</option>
@@ -329,26 +329,26 @@
                 <input type="file" id="in-bios" accept=".bin" onchange="handleBios(this)" style="display:none;">
                 <input type="file" id="in-save-direct" accept=".sav,.srm,.eclipse,application/json" style="display:none;">
 
-                <button class="btn-launch" id="btn-start" onclick="bootEngine()" disabled>Start Engine</button>
-                <div class="status-msg" id="status-text">Ready for file injection...</div>
-                <div class="settings-link" onclick="document.getElementById('in-bios').click()">+ Add BIOS</div>
-                <div class="settings-link" id="btn-edit-layout-launcher" style="color: #ff9800" onclick="toggleLayoutEdit()">⚙ Edit Control Layout</div>
+                <button class="btn-launch" id="btn-start" onclick="bootEngine()" disabled>Launch Environment</button>
+                <div class="status-msg" id="status-text">Ready for project injection...</div>
+                <div class="settings-link" onclick="document.getElementById('in-bios').click()">+ Add Core Libraries</div>
+                <div class="settings-link" id="btn-edit-layout-launcher" style="color: #ff9800" onclick="toggleLayoutEdit()">⚙ Edit Virtual Keypad</div>
             </div>
         </div>
 
         <div class="viewport-wrap">
             <div class="viewport" id="viewport">
                 <div class="save-toolbar">
-                    <span style="font-size:0.85rem; font-weight:600;" id="toolbar-title">In-Game Active</span>
+                    <span style="font-size:0.85rem; font-weight:600;" id="toolbar-title">Environment Active</span>
                     <div class="toolbar-group">
-                        <button class="toolbar-btn" style="background:#ff9800; border-color:transparent;" onclick="toggleFastForwardToolbar()">Fast Forward</button>
+                        <button class="toolbar-btn" style="background:#ff9800; border-color:transparent;" onclick="toggleFastForwardToolbar()">Fast Execution</button>
                         <button class="toolbar-btn" id="btn-edit-layout" onclick="toggleLayoutEdit()">Edit Layout</button>
-                        <button class="toolbar-btn" onclick="document.getElementById('in-save-direct').click()">Import Save</button>
-                        <button class="toolbar-btn" onclick="exportBatterySave()">Export Raw Save</button>
+                        <button class="toolbar-btn" onclick="document.getElementById('in-save-direct').click()">Import State</button>
+                        <button class="toolbar-btn" onclick="exportBatterySave()">Export Raw State</button>
                         <button class="toolbar-btn" onclick="document.getElementById('viewport').requestFullscreen()">Fullscreen</button>
                     </div>
                 </div>
-                <div id="game" aria-label="Emulator viewport"></div>
+                <div id="game" aria-label="Execution viewport"></div>
             </div>
         </div>
 
@@ -367,18 +367,18 @@
                     <div class="control-btn btn-large" data-key="KeyX" title="B">B</div>
                 </div>
                 <div class="small-row">
-                    <div class="control-btn" data-key="Space" style="background: rgba(255, 152, 0, 0.25);" title="Turbo">FF</div>
-                    <div class="control-btn" data-key="Enter" title="Start">Start</div>
-                    <div class="control-btn" data-key="ShiftLeft" title="Select">Select</div>
+                    <div class="control-btn" data-key="Space" style="background: rgba(255, 152, 0, 0.25);" title="Compile">Run</div>
+                    <div class="control-btn" data-key="Enter" title="Start">Init</div>
+                    <div class="control-btn" data-key="ShiftLeft" title="Select">Mod</div>
                 </div>
             </div>
         </div>
     </div>
     
     <script>
-        // --- 1. INDEXEDDB ROM LIBRARY & SAVE FILE ARCHITECTURE ---
+        // --- 1. INDEXEDDB LIBRARY & SAVE FILE ARCHITECTURE ---
         const RomLibrary = {
-            dbName: 'GBACloudLibrary',
+            dbName: 'CodeCloudLibrary',
             dbVersion: 2,
             chunkSize: 1024 * 1024,
 
@@ -441,7 +441,7 @@
                     
                     getReq.onsuccess = () => {
                         const manifest = getReq.result;
-                        if (!manifest) return reject("ROM not found");
+                        if (!manifest) return reject("Project not found");
 
                         let loadedChunks = 0;
                         const chunksArray = new Array(manifest.chunks);
@@ -521,10 +521,10 @@
             }
         };
 
-        // --- 2. GLOBAL VARIABLES & EMULATOR LOGIC ---
+        // --- 2. GLOBAL VARIABLES & ENGINE LOGIC ---
         let gameUrl = null;
         let biosUrl = null;
-        let loadedRomName = "game";
+        let loadedRomName = "project";
         let targetSavePayload = null;
         let coreType = 'mgba';
         let cloudSyncEnabled = false;
@@ -550,7 +550,7 @@
             }
             
             listEl.style.display = 'block';
-            listEl.innerHTML = '<div style="font-size:0.75rem; color:#aaa; margin-bottom:6px;">STORED LIBRARY</div>';
+            listEl.innerHTML = '<div style="font-size:0.75rem; color:#aaa; margin-bottom:6px;">SAVED PROJECTS</div>';
             
             games.forEach(game => {
                 const item = document.createElement('div');
@@ -577,7 +577,7 @@
         }
 
         async function loadFromLibrary(romName) {
-            statusText.innerText = "Reassembling chunks from IndexedDB...";
+            statusText.innerText = "Reassembling project chunks from IndexedDB...";
             try {
                 const gameData = await RomLibrary.loadRom(romName);
                 gameUrl = gameData.url;
@@ -611,7 +611,7 @@
             loadedRomName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
 
             if (['gba', 'gb', 'gbc', 'nds', 'zip'].includes(ext)) {
-                statusText.innerText = "Chunking and saving ROM to library...";
+                statusText.innerText = "Chunking and saving project to library...";
                 try {
                     await RomLibrary.storeRom(file);
                     await updateLibraryUI();
@@ -624,8 +624,8 @@
                 const reader = new FileReader();
                 reader.onload = function (e) {
                     targetSavePayload = new Uint8Array(e.target.result);
-                    statusText.innerText = `Save file (.${ext}) staged. Load ROM next.`;
-                    labelGame.innerText = `Save staged: ${file.name}`;
+                    statusText.innerText = `State file (.${ext}) staged. Load project next.`;
+                    labelGame.innerText = `State staged: ${file.name}`;
                 };
                 reader.readAsArrayBuffer(file);
             }
@@ -637,17 +637,17 @@
                 };
                 reader.readAsText(file);
             }
-            else { statusText.innerText = "Unsupported file type. Use ROM, save, or Eclipse backup."; }
+            else { statusText.innerText = "Unsupported file type. Use project, state, or backup."; }
         }
 
-        // --- 5. SAVES AND EMULATOR CONTROLS ---
+        // --- 5. STATES AND ENGINE CONTROLS ---
         function processEclipseBackup(json) {
             try {
                 let saves = json.saves || (json.storage ? json.storage.saves : null);
                 if (!saves && json.data && json.data.saves) saves = json.data.saves;
-                if (!saves) { statusText.innerText = "No save data found inside .eclipse file."; return; }
+                if (!saves) { statusText.innerText = "No state data found inside backup file."; return; }
                 let foundKey = Object.keys(saves)[0];
-                if (!foundKey) { statusText.innerText = "No save index found inside .eclipse file."; return; }
+                if (!foundKey) { statusText.innerText = "No state index found inside backup file."; return; }
                 let rawDataString = saves[foundKey];
                 if (typeof rawDataString === 'string') {
                     if (rawDataString.startsWith('data:')) rawDataString = rawDataString.split(',')[1];
@@ -655,10 +655,10 @@
                     const bytes = new Uint8Array(binaryString.length);
                     for (let i = 0; i < binaryString.length; i++) bytes[i] = binaryString.charCodeAt(i);
                     targetSavePayload = bytes;
-                    statusText.innerText = "Eclipse Save injected safely. Ready for ROM.";
-                    labelGame.innerText = `Save staged: ${foundKey}`;
+                    statusText.innerText = "Backup injected safely. Ready for project.";
+                    labelGame.innerText = `State staged: ${foundKey}`;
                 }
-            } catch (e) { statusText.innerText = "Critical error reading .eclipse JSON file."; console.error(e); }
+            } catch (e) { statusText.innerText = "Critical error reading JSON backup file."; console.error(e); }
         }
 
         async function injectDirectSave(file) {
@@ -670,11 +670,11 @@
                 try { 
                     const b64 = base64EncodeUint8(saveBytes);
                     await RomLibrary.storeSave(loadedRomName, b64);
-                    statusText.innerText = "Direct save imported to IndexedDB. Ready.";
-                    labelGame.innerText = `Save staged: ${file.name}`;
+                    statusText.innerText = "Direct state imported to IndexedDB. Ready.";
+                    labelGame.innerText = `State staged: ${file.name}`;
                     if (window.EJS_emulatorRun) {
-                        document.getElementById('toolbar-title').innerText = "Save Staged. Restart Core.";
-                        alert("Save data imported directly to database! Please restart the game engine to read your new save.");
+                        document.getElementById('toolbar-title').innerText = "State Staged. Restart Environment.";
+                        alert("State data imported! Please restart the engine to read your new state.");
                     }
                 } catch (err) { console.warn('IndexedDB set failed', err); }
             };
@@ -691,7 +691,7 @@
 
         async function exportBatterySave() {
             let base64Data = await RomLibrary.getSave(loadedRomName);
-            if (!base64Data) { alert("No save data available to export."); return; }
+            if (!base64Data) { alert("No workspace data available to export."); return; }
             const binaryString = atob(base64Data);
             const dataArray = new Uint8Array(binaryString.length);
             for (let i = 0; i < binaryString.length; i++) dataArray[i] = binaryString.charCodeAt(i);
@@ -706,7 +706,7 @@
         function toggleCloudSync(val) {
             cloudSyncEnabled = (val === 'enabled');
             if (cloudSyncEnabled) {
-                statusText.innerText = "Cloud Auto-Sync active. Saves backed up instantly.";
+                statusText.innerText = "Cloud Auto-Sync active. Workspace backed up instantly.";
             }
         }
 
@@ -717,53 +717,20 @@
                 localStorage.setItem(`cloud_backup_mirror_${romName}`, b64Data);
                 console.log("[Cloud Sync] Mirror backup storage synchronized cleanly.");
             } catch (e) {
-                console.error("[Cloud Sync] Remote endpoint link failed:", e);
+                console.error("[Cloud Sync] Mirror backup failed:", e);
             }
         }
-
-        function toggleLayoutEdit() {
-            isEditingLayout = !isEditingLayout;
-            const dpad = document.getElementById('dpad');
-            const btns = document.getElementById('actionButtons');
-            const btnT = document.getElementById('btn-edit-layout');
-            const btnL = document.getElementById('btn-edit-layout-launcher');
-            
-            const label = isEditingLayout ? "Save Controls" : "⚙ Edit Control Layout";
-            if(btnT) btnT.innerText = isEditingLayout ? "Save Controls" : "Edit Layout";
-            if(btnL) btnL.innerText = label;
-
-            if (isEditingLayout) {
-                dpad.style.border = "2px dashed #ff9800";
-                btns.style.border = "2px dashed #ff9800";
-                touchControls.style.pointerEvents = 'auto';
-                document.getElementById('touchControls').style.display = 'flex';
-            } else {
-                dpad.style.border = "none";
-                btns.style.border = "none";
-                if (!window.EJS_emulatorRun && window.innerWidth >= 900) {
-                    document.getElementById('touchControls').style.display = 'none';
-                }
-            }
-        }
-
-        // --- 6. WEBSITE TOGGLE LOGIC ---
+        
+        // Setup simple view toggler
         function toggleWebsiteView() {
-            const webContainer = document.getElementById('website-container');
+            const container = document.getElementById('website-container');
             const btn = document.getElementById('viewToggleBtn');
-            const emulatorRoot = document.getElementById('root');
-
-            if (webContainer.style.display === 'none' || webContainer.style.display === '') {
-                // Show Website
-                webContainer.style.display = 'block';
-                emulatorRoot.style.visibility = 'hidden'; 
-                btn.innerText = 'Return to Emulator';
-                btn.style.background = '#ff9800'; 
+            if (container.style.display === 'block') {
+                container.style.display = 'none';
+                btn.innerText = 'View Documentation';
             } else {
-                // Show Emulator
-                webContainer.style.display = 'none';
-                emulatorRoot.style.visibility = 'visible';
-                btn.innerText = 'View Website';
-                btn.style.background = 'var(--primary)';
+                container.style.display = 'block';
+                btn.innerText = 'Return to Workspace';
             }
         }
     </script>
